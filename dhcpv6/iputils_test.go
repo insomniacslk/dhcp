@@ -168,4 +168,33 @@ func Test_ExtractMAC(t *testing.T) {
 	require.NoError(t, err)
 	_, err = ExtractMAC(solicit)
 	require.Error(t, err)
+
+	// A Client Link-Layer Address option that carries no address must not
+	// hide the MAC the other sources still provide.
+	solicit, err = NewMessage(WithClientID(&DUIDLL{
+		HWType:        iana.HWTypeEthernet,
+		LinkLayerAddr: []byte{0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa},
+	}))
+	require.NoError(t, err)
+	relay, err = EncapsulateRelay(solicit, MessageTypeRelayForward, net.IPv6zero, net.IPv6zero)
+	require.NoError(t, err)
+	relay.AddOption(OptClientLinkLayerAddress(iana.HWTypeEthernet, nil))
+	parsed, err := FromBytes(relay.ToBytes())
+	require.NoError(t, err)
+	mac, err = ExtractMAC(parsed)
+	require.NoError(t, err)
+	require.Equal(t, "aa:aa:aa:aa:aa:aa", mac.String())
+
+	// DUID-LL and DUID-LLT with no link-layer address
+	for _, d := range []DUID{
+		&DUIDLL{HWType: iana.HWTypeEthernet},
+		&DUIDLLT{HWType: iana.HWTypeEthernet},
+	} {
+		solicit, err = NewMessage(WithClientID(d))
+		require.NoError(t, err)
+		parsed, err = FromBytes(solicit.ToBytes())
+		require.NoError(t, err)
+		_, err = ExtractMAC(parsed)
+		require.Error(t, err)
+	}
 }
