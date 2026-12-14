@@ -12,6 +12,7 @@ import (
 
 var (
 	errVendorOptionMalformed = errors.New("malformed vendor option")
+	errClientIDOptionMissing = errors.New("client identifier option is missing")
 )
 
 // VendorData contains fields extracted from Option 17 data
@@ -26,7 +27,13 @@ func ParseVendorData(packet dhcpv6.DHCPv6) (*VendorData, error) {
 	// check for both options 16 and 17 if both are present will use opt 17
 	opt16 := packet.GetOneOption(dhcpv6.OptionVendorClass)
 	opt17 := packet.GetOneOption(dhcpv6.OptionVendorOpts)
-	duid := packet.GetOneOption(dhcpv6.OptionClientID)
+	// A Client ID is a client option, so on a relayed packet it sits in the
+	// encapsulated message rather than in the relay options read above.
+	msg, err := packet.GetInnerMessage()
+	if err != nil {
+		return nil, err
+	}
+	duid := msg.Options.ClientID()
 	vd := VendorData{}
 	vData := []string{}
 
@@ -118,10 +125,11 @@ func ParseVendorData(packet dhcpv6.DHCPv6) (*VendorData, error) {
 			}
 			vd.VendorName = iana.EnterpriseIDCienaCorporation.String()
 			vd.Model = v[1] + "-" + v[2]
-			duid := packet.(*dhcpv6.Message).Options.ClientID()
-			if enterpriseDUID, ok := duid.(*dhcpv6.DUIDEN); ok {
-				vd.Serial = string(enterpriseDUID.EnterpriseIdentifier)
+			enterpriseDUID, ok := duid.(*dhcpv6.DUIDEN)
+			if !ok || len(enterpriseDUID.EnterpriseIdentifier) == 0 {
+				return nil, errClientIDOptionMissing
 			}
+			vd.Serial = string(enterpriseDUID.EnterpriseIdentifier)
 			return &vd, nil
 		}
 	}
