@@ -1,6 +1,7 @@
 package ztpv6
 
 import (
+	"net"
 	"testing"
 
 	"github.com/insomniacslk/dhcp/dhcpv6"
@@ -93,6 +94,17 @@ func TestParseVendorDataWithVendorClass(t *testing.T) {
 			},
 			want: &VendorData{VendorName: iana.EnterpriseIDCienaCorporation.String(), Model: "23422Z11-123", Serial: "001234567"},
 		}, {
+			name: "cienaWithoutClientID",
+			vc:   "1271-23422Z11-123",
+			fail: true,
+			want: nil,
+		}, {
+			name:     "cienaWithEmptyEnterpriseIdentifier",
+			vc:       "1271-23422Z11-123",
+			clientId: &dhcpv6.DUIDEN{},
+			fail:     true,
+			want:     nil,
+		}, {
 			name: "Infinera",
 			vc:   "",
 			clientId: &dhcpv6.DUIDOpaque{
@@ -127,4 +139,29 @@ func TestParseVendorDataWithVendorClass(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestParseVendorDataRelayedCiena(t *testing.T) {
+	inner, err := dhcpv6.NewMessage()
+	if err != nil {
+		t.Fatalf("failed to creat dhcpv6 packet object: %v", err)
+	}
+	inner.AddOption(dhcpv6.OptClientID(&dhcpv6.DUIDEN{
+		EnterpriseIdentifier: []byte("001234567"),
+	}))
+
+	relay, err := dhcpv6.EncapsulateRelay(inner, dhcpv6.MessageTypeRelayForward, net.IPv6zero, net.IPv6zero)
+	if err != nil {
+		t.Fatalf("failed to encapsulate dhcpv6 packet object: %v", err)
+	}
+	relay.AddOption(&dhcpv6.OptVendorClass{
+		EnterpriseNumber: 0000, Data: [][]byte{[]byte("1271-23422Z11-123")}})
+
+	vd, err := ParseVendorData(relay)
+	require.NoError(t, err, "parsing a relayed Ciena vendor class")
+	require.Equal(t, &VendorData{
+		VendorName: iana.EnterpriseIDCienaCorporation.String(),
+		Model:      "23422Z11-123",
+		Serial:     "001234567",
+	}, vd, "comparing vendor class data")
 }
