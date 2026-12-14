@@ -77,7 +77,7 @@ func ExtractMAC(packet DHCPv6) (net.HardwareAddr, error) {
 			return nil, err
 		}
 		relay := inner.(*RelayMessage)
-		if _, mac := relay.Options.ClientLinkLayerAddress(); mac != nil {
+		if _, mac := relay.Options.ClientLinkLayerAddress(); len(mac) > 0 {
 			return mac, nil
 		}
 		if mac, err := GetMacAddressFromEUI64(relay.PeerAddr); err == nil {
@@ -94,11 +94,11 @@ func ExtractMAC(packet DHCPv6) (net.HardwareAddr, error) {
 	}
 	switch d := duid.(type) {
 	case *DUIDLL:
-		if d.LinkLayerAddr != nil {
+		if len(d.LinkLayerAddr) > 0 {
 			return d.LinkLayerAddr, nil
 		}
 	case *DUIDLLT:
-		if d.LinkLayerAddr != nil {
+		if len(d.LinkLayerAddr) > 0 {
 			return d.LinkLayerAddr, nil
 		}
 	}
