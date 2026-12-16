@@ -415,9 +415,13 @@ func IsMessageType(t dhcpv4.MessageType, tt ...dhcpv4.MessageType) Matcher {
 }
 
 // IsCorrectServer returns a matcher that checks for the correct ServerAddress.
+//
+// A packet without a server identifier never matches, since net.IP.Equal
+// reports two empty addresses as equal.
 func IsCorrectServer(s net.IP) Matcher {
 	return func(p *dhcpv4.DHCPv4) bool {
-		return p.ServerIdentifier().Equal(s)
+		sid := p.ServerIdentifier()
+		return len(sid) > 0 && sid.Equal(s)
 	}
 }
 

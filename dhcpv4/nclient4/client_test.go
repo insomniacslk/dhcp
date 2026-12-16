@@ -329,3 +329,27 @@ func TestMultipleSendAndRead(t *testing.T) {
 		}
 	}
 }
+
+func TestIsCorrectServer(t *testing.T) {
+	serverID := net.IP{1, 2, 3, 4}
+	withID, err := dhcpv4.New(dhcpv4.WithMessageType(dhcpv4.MessageTypeAck),
+		dhcpv4.WithOption(dhcpv4.OptServerIdentifier(serverID)))
+	if err != nil {
+		t.Fatalf("New() = %v, want nil", err)
+	}
+	withoutID, err := dhcpv4.New(dhcpv4.WithMessageType(dhcpv4.MessageTypeAck))
+	if err != nil {
+		t.Fatalf("New() = %v, want nil", err)
+	}
+
+	if !IsCorrectServer(serverID)(withID) {
+		t.Errorf("IsCorrectServer(%s) = false for a reply from %s, want true", serverID, serverID)
+	}
+	if IsCorrectServer(serverID)(withoutID) {
+		t.Errorf("IsCorrectServer(%s) = true for a reply with no server identifier, want false", serverID)
+	}
+	// An Offer with no server identifier yields a nil expectation.
+	if IsCorrectServer(withoutID.ServerIdentifier())(withoutID) {
+		t.Errorf("IsCorrectServer(nil) = true for a reply with no server identifier, want false")
+	}
+}
