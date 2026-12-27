@@ -159,14 +159,14 @@ func (c *Client) sendReceive(ifname string, packet dhcpv6.DHCPv6, expectedType d
 	if err := conn.SetReadDeadline(time.Now().Add(c.ReadTimeout)); err != nil {
 		return nil, err
 	}
-	var (
-		adv       dhcpv6.DHCPv6
-		isMessage bool
-	)
+	var adv dhcpv6.DHCPv6
 	defer conn.Close()
-	msg, ok := packet.(*dhcpv6.Message)
-	if ok {
-		isMessage = true
+	// The transaction ID is carried by the innermost message, so take it from
+	// there on both sides of the comparison: with SimulateRelay the packet we
+	// send is a Relay-Forward and the answers to it are Relay-Reply messages.
+	xid, err := dhcpv6.GetTransactionID(packet)
+	if err != nil {
+		return nil, err
 	}
 	for {
 		buf := make([]byte, MaxUDPReceivedPacketSize)
@@ -183,14 +183,10 @@ func (c *Client) sendReceive(ifname string, packet dhcpv6.DHCPv6, expectedType d
 			// log such cases instead of silently skip them.
 			continue
 		}
-		if recvMsg, ok := adv.(*dhcpv6.Message); ok && isMessage {
-			// if a regular message, check the transaction ID first
-			// XXX should this unpack relay messages and check the XID of the
-			// inner packet too?
-			if msg.TransactionID != recvMsg.TransactionID {
-				// different XID, we don't want this packet for sure
-				continue
-			}
+		recvXID, err := dhcpv6.GetTransactionID(adv)
+		if err != nil || recvXID != xid {
+			// different XID, we don't want this packet for sure
+			continue
 		}
 		if expectedType == dhcpv6.MessageTypeNone {
 			// just take whatever arrived
