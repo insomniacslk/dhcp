@@ -36,7 +36,7 @@ func same(a, b []string) bool {
 
 // String prints labels.
 func (l *Labels) String() string {
-	return fmt.Sprintf("%v", l.Labels)
+	return fmt.Sprintf("%q", l.Labels)
 }
 
 // ToBytes returns a byte sequence representing the labels. If the original

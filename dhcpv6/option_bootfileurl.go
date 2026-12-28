@@ -24,7 +24,7 @@ func (op optBootFileURL) ToBytes() []byte {
 }
 
 func (op optBootFileURL) String() string {
-	return fmt.Sprintf("%s: %s", op.Code(), op.url)
+	return fmt.Sprintf("%s: %q", op.Code(), op.url)
 }
 
 // FromBytes builds an optBootFileURL structure from a sequence

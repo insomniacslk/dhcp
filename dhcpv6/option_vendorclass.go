@@ -33,7 +33,7 @@ func (op *OptVendorClass) ToBytes() []byte {
 func (op *OptVendorClass) String() string {
 	vcStrings := make([]string, 0)
 	for _, data := range op.Data {
-		vcStrings = append(vcStrings, string(data))
+		vcStrings = append(vcStrings, fmt.Sprintf("%q", data))
 	}
 	return fmt.Sprintf("%s: {EnterpriseNumber=%d Data=[%s]}", op.Code(), op.EnterpriseNumber, strings.Join(vcStrings, ", "))
 }

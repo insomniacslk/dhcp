@@ -1,5 +1,9 @@
 package dhcpv4
 
+import (
+	"fmt"
+)
+
 // String represents an option encapsulating a string in IPv4 DHCP.
 //
 // This representation is shared by multiple options specified by RFC 2132,
@@ -13,7 +17,7 @@ func (o String) ToBytes() []byte {
 
 // String returns a human-readable string.
 func (o String) String() string {
-	return string(o)
+	return fmt.Sprintf("%q", string(o))
 }
 
 // FromBytes parses a serialized stream of bytes into o.

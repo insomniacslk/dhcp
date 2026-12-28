@@ -409,8 +409,8 @@ func (d *DHCPv4) SummaryWithVendor(vendorDecoder OptionDecoder) string {
 			"  server IP: %s\n"+
 			"  gateway IP: %s\n"+
 			"  client MAC: %s\n"+
-			"  server hostname: %s\n"+
-			"  bootfile name: %s\n",
+			"  server hostname: %q\n"+
+			"  bootfile name: %q\n",
 		d.OpCode,
 		d.HWType,
 		d.HopCount,

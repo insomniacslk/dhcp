@@ -25,7 +25,7 @@ func TestOptVIVCInterfaceMethods(t *testing.T) {
 	opt := OptVIVC(sampleVIVCOpt...)
 	require.Equal(t, OptionVendorIdentifyingVendorClass, opt.Code, "Code")
 	require.Equal(t, sampleVIVCOptRaw, opt.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "Vendor-Identifying Vendor Class: 9:'CiscoIdentifier', 18:'WellfleetIdentifier'",
+	require.Equal(t, `Vendor-Identifying Vendor Class: 9:"CiscoIdentifier", 18:"WellfleetIdentifier"`,
 		opt.String())
 }
 

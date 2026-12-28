@@ -410,11 +410,31 @@ func TestSummary(t *testing.T) {
 		"  server IP: 0.0.0.0\n" +
 		"  gateway IP: 0.0.0.0\n" +
 		"  client MAC: 00:00:00:00:00:00\n" +
-		"  server hostname: \n" +
-		"  bootfile name: \n" +
+		"  server hostname: \"\"\n" +
+		"  bootfile name: \"\"\n" +
 		"  options:\n" +
 		"    DHCP Message Type: INFORM\n"
 	require.Equal(t, want, packet.Summary())
+}
+
+func TestSummaryEscapesUntrustedText(t *testing.T) {
+	packet, err := New(WithMessageType(MessageTypeInform))
+	require.NoError(t, err)
+	packet.ServerHostName = "a\n  bootfile name: /evil"
+	packet.BootFileName = "\x1b[2J"
+	packet.UpdateOption(OptHostName("b\n  options:\n    Host Name: evil"))
+	packet.UpdateOption(OptRFC3004UserClass([]string{"c\nd"}))
+	packet.UpdateOption(OptVIVC(VIVCIdentifier{EntID: 1, Data: []byte("e\nf")}))
+
+	summary := packet.Summary()
+	require.NotContains(t, summary, "\n  bootfile name: /evil")
+	require.NotContains(t, summary, "\n    Host Name: evil")
+	require.NotContains(t, summary, "\x1b")
+	require.Contains(t, summary, `server hostname: "a\n  bootfile name: /evil"`)
+	require.Contains(t, summary, `bootfile name: "\x1b[2J"`)
+	require.Contains(t, summary, `Host Name: "b\n  options:\n    Host Name: evil"`)
+	require.Contains(t, summary, `User Class Information: "c\nd"`)
+	require.Contains(t, summary, `Vendor-Identifying Vendor Class: 1:"e\nf"`)
 }
 
 func Test_withIP(t *testing.T) {

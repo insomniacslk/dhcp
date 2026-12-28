@@ -49,32 +49,32 @@ func TestParseOption(t *testing.T) {
 		{
 			code:  OptionHostName,
 			value: []byte("test"),
-			want:  "test",
+			want:  `"test"`,
 		},
 		{
 			code:  OptionDomainName,
 			value: []byte("test"),
-			want:  "test",
+			want:  `"test"`,
 		},
 		{
 			code:  OptionRootPath,
 			value: []byte("test"),
-			want:  "test",
+			want:  `"test"`,
 		},
 		{
 			code:  OptionClassIdentifier,
 			value: []byte("test"),
-			want:  "test",
+			want:  `"test"`,
 		},
 		{
 			code:  OptionTFTPServerName,
 			value: []byte("test"),
-			want:  "test",
+			want:  `"test"`,
 		},
 		{
 			code:  OptionBootfileName,
 			value: []byte("test"),
-			want:  "test",
+			want:  `"test"`,
 		},
 		{
 			code:  OptionBroadcastAddress,
@@ -114,7 +114,7 @@ func TestParseOption(t *testing.T) {
 		{
 			code:  OptionUserClassInformation,
 			value: []byte{4, 't', 'e', 's', 't', 3, 'f', 'o', 'o'},
-			want:  "test, foo",
+			want:  `"test", "foo"`,
 		},
 		{
 			code:  OptionRelayAgentInformation,
