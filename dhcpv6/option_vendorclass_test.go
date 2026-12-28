@@ -105,7 +105,7 @@ func TestOptVendorClassString(t *testing.T) {
 	require.Contains(
 		t,
 		str,
-		"Data=[linuxboot, test]",
+		`Data=["linuxboot", "test"]`,
 		"String() should contain the list of vendor classes",
 	)
 }

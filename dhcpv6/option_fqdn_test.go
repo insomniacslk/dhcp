@@ -84,5 +84,5 @@ func TestOptFQDNString(t *testing.T) {
 			Labels: []string{"cnos.localhost"},
 		},
 	}
-	require.Equal(t, "FQDN: {Flags=0 DomainName=[cnos.localhost]}", opt.String())
+	require.Equal(t, `FQDN: {Flags=0 DomainName=["cnos.localhost"]}`, opt.String())
 }

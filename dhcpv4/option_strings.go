@@ -43,7 +43,11 @@ func (o Strings) ToBytes() []byte {
 
 // String returns a human-readable representation of a list of Strings.
 func (o Strings) String() string {
-	return strings.Join(o, ", ")
+	s := make([]string, 0, len(o))
+	for _, uc := range o {
+		s = append(s, fmt.Sprintf("%q", uc))
+	}
+	return strings.Join(s, ", ")
 }
 
 // OptRFC3004UserClass returns a new user class option according to RFC 3004.

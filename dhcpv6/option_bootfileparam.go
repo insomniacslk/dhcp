@@ -44,7 +44,7 @@ func (op optBootFileParam) ToBytes() []byte {
 }
 
 func (op optBootFileParam) String() string {
-	return fmt.Sprintf("%s: %v", op.Code(), op.params)
+	return fmt.Sprintf("%s: %q", op.Code(), op.params)
 }
 
 // FromBytes builds an OptBootFileParam structure from a sequence

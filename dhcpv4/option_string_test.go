@@ -10,7 +10,7 @@ func TestOptDomainName(t *testing.T) {
 	o := OptDomainName("foo")
 	require.Equal(t, OptionDomainName, o.Code, "Code")
 	require.Equal(t, []byte{'f', 'o', 'o'}, o.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "Domain Name: foo", o.String())
+	require.Equal(t, `Domain Name: "foo"`, o.String())
 }
 
 func TestParseOptDomainName(t *testing.T) {
@@ -25,7 +25,7 @@ func TestOptHostName(t *testing.T) {
 	o := OptHostName("foo")
 	require.Equal(t, OptionHostName, o.Code, "Code")
 	require.Equal(t, []byte{'f', 'o', 'o'}, o.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "Host Name: foo", o.String())
+	require.Equal(t, `Host Name: "foo"`, o.String())
 }
 
 func TestParseOptHostName(t *testing.T) {
@@ -43,7 +43,7 @@ func TestOptRootPath(t *testing.T) {
 	o := OptRootPath("foo")
 	require.Equal(t, OptionRootPath, o.Code, "Code")
 	require.Equal(t, []byte{'f', 'o', 'o'}, o.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "Root Path: foo", o.String())
+	require.Equal(t, `Root Path: "foo"`, o.String())
 }
 
 func TestParseOptRootPath(t *testing.T) {
@@ -58,7 +58,7 @@ func TestOptBootFileName(t *testing.T) {
 	o := OptBootFileName("foo")
 	require.Equal(t, OptionBootfileName, o.Code, "Code")
 	require.Equal(t, []byte{'f', 'o', 'o'}, o.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "Bootfile Name: foo", o.String())
+	require.Equal(t, `Bootfile Name: "foo"`, o.String())
 }
 
 func TestParseOptBootFileName(t *testing.T) {
@@ -76,7 +76,7 @@ func TestOptTFTPServerName(t *testing.T) {
 	o := OptTFTPServerName("foo")
 	require.Equal(t, OptionTFTPServerName, o.Code, "Code")
 	require.Equal(t, []byte{'f', 'o', 'o'}, o.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "TFTP Server Name: foo", o.String())
+	require.Equal(t, `TFTP Server Name: "foo"`, o.String())
 }
 
 func TestParseOptTFTPServerName(t *testing.T) {
@@ -94,7 +94,7 @@ func TestOptClassIdentifier(t *testing.T) {
 	o := OptClassIdentifier("foo")
 	require.Equal(t, OptionClassIdentifier, o.Code, "Code")
 	require.Equal(t, []byte{'f', 'o', 'o'}, o.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "Class Identifier: foo", o.String())
+	require.Equal(t, `Class Identifier: "foo"`, o.String())
 }
 
 func TestParseOptClassIdentifier(t *testing.T) {
@@ -112,7 +112,7 @@ func TestOptUserClass(t *testing.T) {
 		'l', 'i', 'n', 'u', 'x', 'b', 'o', 'o', 't',
 	}
 	require.Equal(t, expected, o.Value.ToBytes(), "ToBytes")
-	require.Equal(t, "User Class Information: linuxboot", o.String())
+	require.Equal(t, `User Class Information: "linuxboot"`, o.String())
 }
 
 func TestParseOptUserClass(t *testing.T) {

@@ -33,7 +33,7 @@ func (op *OptUserClass) ToBytes() []byte {
 func (op *OptUserClass) String() string {
 	ucStrings := make([]string, 0, len(op.UserClasses))
 	for _, uc := range op.UserClasses {
-		ucStrings = append(ucStrings, string(uc))
+		ucStrings = append(ucStrings, fmt.Sprintf("%q", uc))
 	}
 	return fmt.Sprintf("%s: [%s]", op.Code(), strings.Join(ucStrings, ", "))
 }

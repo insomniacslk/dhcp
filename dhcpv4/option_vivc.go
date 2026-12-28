@@ -59,7 +59,7 @@ func (ids VIVCIdentifiers) String() string {
 	}
 	buf := bytes.Buffer{}
 	for _, id := range ids {
-		fmt.Fprintf(&buf, " %d:'%s',", id.EntID, id.Data)
+		fmt.Fprintf(&buf, " %d:%q,", id.EntID, id.Data)
 	}
 	return buf.String()[1 : buf.Len()-1]
 }

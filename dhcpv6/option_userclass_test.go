@@ -73,7 +73,7 @@ func TestOptUserClassString(t *testing.T) {
 	require.Contains(
 		t,
 		opt.String(),
-		"User Class: [linuxboot, test]",
+		`User Class: ["linuxboot", "test"]`,
 		"String() should contain the list of user classes",
 	)
 }

@@ -120,7 +120,7 @@ type DUIDEN struct {
 
 // String pretty-prints DUIDEN information.
 func (d DUIDEN) String() string {
-	return fmt.Sprintf("DUID-EN{EnterpriseNumber=%d EnterpriseIdentifier=%s}", d.EnterpriseNumber, d.EnterpriseIdentifier)
+	return fmt.Sprintf("DUID-EN{EnterpriseNumber=%d EnterpriseIdentifier=%q}", d.EnterpriseNumber, d.EnterpriseIdentifier)
 }
 
 // DUIDType returns the DUID_EN type.

@@ -78,7 +78,7 @@ func TestFromBytes(t *testing.T) {
 				EnterpriseNumber:     0x1,
 				EnterpriseIdentifier: []byte("foo"),
 			},
-			stringer: "DUID-EN{EnterpriseNumber=1 EnterpriseIdentifier=foo}",
+			stringer: `DUID-EN{EnterpriseNumber=1 EnterpriseIdentifier="foo"}`,
 		},
 		{
 			name: "DUID-UUID",

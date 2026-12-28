@@ -80,5 +80,5 @@ func TestOptDomainSearchListString(t *testing.T) {
 			"subnet.example.org",
 		},
 	})
-	require.Contains(t, opt.String(), "example.com subnet.example.org", "String() should contain the correct domain search output")
+	require.Contains(t, opt.String(), `"example.com" "subnet.example.org"`, "String() should contain the correct domain search output")
 }
