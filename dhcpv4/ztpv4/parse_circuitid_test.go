@@ -27,6 +27,9 @@ func TestMatchCircuitID(t *testing.T) {
 		{name: "Arista Portchannel Pattern", circuit: "Port-Channel10", want: &CircuitID{Port: "10"}},
 		{name: "Juniper Bundle Pattern", circuit: "ae52.0", want: &CircuitID{Port: "52", SubPort: "0"}},
 		{name: "Juniper EX device pattern", circuit: "ge-0/0/0.0:RANDOMCHAR", want: &CircuitID{Slot: "0", Module: "0", Port: "0", SubPort: "0"}},
+		{name: "Arista Vlan pattern with path traversal", circuit: "Ethernet14:../../../../etc/shadow", fail: true, want: nil},
+		{name: "Cisco pattern with path traversal", circuit: "Gi1/10:../../../../etc/shadow", fail: true, want: nil},
+		{name: "Arista Vlan pattern with empty vlan", circuit: "Ethernet14:", fail: true, want: nil},
 	}
 	for _, tc := range tt {
 		t.Run(tc.name, func(t *testing.T) {
