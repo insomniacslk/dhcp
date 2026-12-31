@@ -35,7 +35,11 @@ func (op *Opt4RD) LongString(indentSpace int) string {
 // FromBytes builds an Opt4RD structure from a sequence of bytes.
 // The input data does not include option code and length bytes
 func (op *Opt4RD) FromBytes(data []byte) error {
-	return op.Options.FromBytes(data)
+	return op.fromBytesDepth(data, 0)
+}
+
+func (op *Opt4RD) fromBytesDepth(data []byte, depth int) error {
+	return op.Options.fromBytesDepth(data, depth+1)
 }
 
 // FourRDOptions are options that can be encapsulated with the 4RD option.
