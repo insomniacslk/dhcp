@@ -1,13 +1,14 @@
 package netboot
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
 	"time"
 
 	"github.com/insomniacslk/dhcp/dhcpv4"
-	"github.com/insomniacslk/dhcp/dhcpv4/client4"
+	"github.com/insomniacslk/dhcp/dhcpv4/nclient4"
 	"github.com/insomniacslk/dhcp/dhcpv6"
 	"github.com/insomniacslk/dhcp/dhcpv6/client6"
 )
@@ -72,11 +73,9 @@ func RequestNetbootv4(ifname string, timeout time.Duration, retries int, modifie
 	modifiers = append(modifiers, dhcpv4.WithNetboot)
 	for i := 0; i <= retries; i++ {
 		log.Printf("sending request, attempt #%d", i+1)
-		client := client4.NewClient()
-		client.ReadTimeout = timeout
-		conversation, err = client.Exchange(ifname, modifiers...)
+		conversation, err = exchangev4(ifname, timeout, modifiers...)
 		if err != nil {
-			log.Printf("Client.Exchange failed: %v", err)
+			log.Printf("DHCPv4 exchange failed: %v", err)
 			log.Printf("sleeping %v before retrying", delay)
 			if i >= retries {
 				return nil, fmt.Errorf("netboot failed after %d attempts: %v", retries+1, err)
@@ -89,6 +88,27 @@ func RequestNetbootv4(ifname string, timeout time.Duration, retries int, modifie
 		break
 	}
 	return conversation, nil
+}
+
+func exchangev4(ifname string, timeout time.Duration, modifiers ...dhcpv4.Modifier) ([]*dhcpv4.DHCPv4, error) {
+	client, err := nclient4.New(ifname, nclient4.WithTimeout(timeout), nclient4.WithRetry(1))
+	if err != nil {
+		return nil, err
+	}
+	defer client.Close()
+	return requestv4(client, modifiers...)
+}
+
+// requestv4 returns all four packets of the exchange. The lease has only the
+// Offer and the Ack, so a modifier keeps the two packets that are sent.
+func requestv4(client *nclient4.Client, modifiers ...dhcpv4.Modifier) ([]*dhcpv4.DHCPv4, error) {
+	var sent []*dhcpv4.DHCPv4
+	keep := func(d *dhcpv4.DHCPv4) { sent = append(sent, d) }
+	lease, err := client.Request(context.Background(), dhcpv4.PrependModifiers(modifiers, keep)...)
+	if err != nil {
+		return nil, err
+	}
+	return []*dhcpv4.DHCPv4{sent[0], lease.Offer, sent[1], lease.ACK}, nil
 }
 
 // ConversationToNetconf extracts network configuration and boot file URL from a
