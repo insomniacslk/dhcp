@@ -30,9 +30,9 @@ var circuitRegexs = []*regexp.Regexp{
 	regexp.MustCompile("^et-(?P<slot>[0-9]+)/(?P<mod>[0-9]+)/(?P<port>[0-9]+)$"),
 	// Arista Ethernet14:Vlan2001
 	// Arista Ethernet10:2020
-	regexp.MustCompile("Ethernet(?P<port>[0-9]+):(?P<vlan>.*)$"),
+	regexp.MustCompile("Ethernet(?P<port>[0-9]+):(?P<vlan>[A-Za-z0-9]+)$"),
 	// Cisco Gi1/10:2020
-	regexp.MustCompile("^Gi(?P<slot>[0-9]+)/(?P<port>[0-9]+):(?P<vlan>.*)$"),
+	regexp.MustCompile("^Gi(?P<slot>[0-9]+)/(?P<port>[0-9]+):(?P<vlan>[A-Za-z0-9]+)$"),
 	// Nexus Ethernet1/3
 	regexp.MustCompile("^Ethernet(?P<slot>[0-9]+)/(?P<port>[0-9]+)$"),
 	// Juniper bundle interface ae52.0
