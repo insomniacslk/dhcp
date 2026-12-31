@@ -1,6 +1,7 @@
 package dhcpv6
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -41,11 +42,35 @@ func (og *OptionGeneric) FromBytes(p []byte) error {
 	return nil
 }
 
+// maxOptionNestingDepth bounds how deeply container options (IA_NA, IA_PD,
+// 4RD, Relay Message, ...) may nest inside one another. Legitimate messages
+// nest only a few levels (a relay chain plus an IA option and its
+// sub-options), but without a bound a small packet can nest container
+// options hundreds of times: parsing recurses per level, and Summary()
+// re-copies the nested string at every level, so a ~4 KiB packet with 1024
+// nested 4RD options takes tens of seconds to summarise.
+const maxOptionNestingDepth = 32
+
+var errOptionNestingTooDeep = errors.New("dhcpv6: option nesting too deep")
+
+// depthOption is implemented by container options whose sub-options must be
+// parsed with the current nesting depth.
+type depthOption interface {
+	fromBytesDepth(data []byte, depth int) error
+}
+
 // ParseOption parses data according to the given code.
 //
 // Parse a sequence of bytes as a single DHCPv6 option.
 // Returns the option structure, or an error if any.
 func ParseOption(code OptionCode, optData []byte) (Option, error) {
+	return parseOption(code, optData, 0)
+}
+
+func parseOption(code OptionCode, optData []byte, depth int) (Option, error) {
+	if depth > maxOptionNestingDepth {
+		return nil, errOptionNestingTooDeep
+	}
 	var opt Option
 	switch code {
 	case OptionClientID:
@@ -118,6 +143,9 @@ func ParseOption(code OptionCode, optData []byte) (Option, error) {
 		opt = &optRelayPort{}
 	default:
 		opt = &OptionGeneric{OptionCode: code}
+	}
+	if dop, ok := opt.(depthOption); ok {
+		return opt, dop.fromBytesDepth(optData, depth)
 	}
 	return opt, opt.FromBytes(optData)
 }
@@ -219,7 +247,11 @@ func (o Options) ToBytes() []byte {
 // FromBytes reads data into o and returns an error if the options are not a
 // valid serialized representation of DHCPv6 options per RFC 3315.
 func (o *Options) FromBytes(data []byte) error {
-	return o.FromBytesWithParser(data, ParseOption)
+	return o.fromBytesDepth(data, 0)
+}
+
+func (o *Options) fromBytesDepth(data []byte, depth int) error {
+	return o.fromBytesWithParserDepth(data, parseOption, depth)
 }
 
 // OptionParser is a function signature for option parsing
@@ -228,6 +260,17 @@ type OptionParser func(code OptionCode, data []byte) (Option, error)
 // FromBytesWithParser parses Options from byte sequences using the parsing
 // function that is passed in as a paremeter
 func (o *Options) FromBytesWithParser(data []byte, parser OptionParser) error {
+	return o.fromBytesWithParserDepth(data, func(code OptionCode, data []byte, depth int) (Option, error) {
+		return parser(code, data)
+	}, 0)
+}
+
+type optionParserDepth func(code OptionCode, data []byte, depth int) (Option, error)
+
+func (o *Options) fromBytesWithParserDepth(data []byte, parser optionParserDepth, depth int) error {
+	if depth > maxOptionNestingDepth {
+		return errOptionNestingTooDeep
+	}
 	if *o == nil {
 		*o = make(Options, 0, 10)
 	}
@@ -245,7 +288,7 @@ func (o *Options) FromBytesWithParser(data []byte, parser OptionParser) error {
 		// pertinent data.
 		optData := buf.Consume(length)
 
-		opt, err := parser(code, optData)
+		opt, err := parser(code, optData, depth)
 		if err != nil {
 			return err
 		}

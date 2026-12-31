@@ -36,7 +36,11 @@ func (op *optRelayMsg) LongString(indent int) string {
 // FromBytes build an optRelayMsg structure from a sequence of bytes. The input
 // data does not include option code and length bytes.
 func (op *optRelayMsg) FromBytes(data []byte) error {
+	return op.fromBytesDepth(data, 0)
+}
+
+func (op *optRelayMsg) fromBytesDepth(data []byte, depth int) error {
 	var err error
-	op.Msg, err = FromBytes(data)
+	op.Msg, err = fromBytesDepth(data, depth+1)
 	return err
 }
